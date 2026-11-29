@@ -260,7 +260,7 @@ function shell(active, inner) {
     <span class="navh">AI Teacher Safety Center</span>${item('#/center', 'hub', 'Safety Center', 'dashboard')}${item('#/filters', 'filter', 'Content filters', 'settings_view')}${item('#/safety-dash', 'dash', 'Safety dashboard', 'dashboard')}${item('#/review', 'review', 'Review center', 'evidence')}${item('#/safety', 'shield', 'Student safety', 'students')}${item('#/emergency', 'alert', 'Emergency', 'emergency_view')}${item('#/tests', 'lab', 'Safety tests', 'tests_view')}${item('#/teacher-lab', 'lab', 'Multi-teacher tests', 'tests_view')}${item('#/audit', 'audit', 'Audit', 'audit')}${item('#/policy', 'policy', 'Safety policy', 'settings_view')}
     <span class="navh">Admin</span>${item('#/security', 'lock', 'Security', 'security_view')}${item('#/team', 'users', 'Team', 'team')}${item('#/data', 'data', 'Data & backups', 'data_admin')}${item('#/settings', 'gear', 'Settings', 'settings_view')}
     <span class="spacer"></span><a class="item" href="#/logout">${icon('out')}Log out</a></nav>
-    <main id="main">${inner}</main></div>`;
+    <main id="main">${ME && ME.test_otp_on ? `<div class="card" role="alert" style="border-color:var(--bad);background:#FEF2F2;padding:10px 14px"><b style="color:var(--bad)">Testing mode: login codes are shown on the Security page.</b> <span class="muted">Turn it off before launch${can('test_otp') ? ' — <a href="#/security">Security</a>' : ' (Super Admin)'}.</span></div>` : ''}${inner}</main></div>`;
 }
 const pill = (status) => { const [t, c] = STATUS[status] || STATUS.draft; return `<span class="pill" style="color:${c}">${t}</span>`; };
 const avatar = (t) => t.has_avatar ? `<img class="av" src="/teachers/${encodeURIComponent(t.id)}/avatar" alt="">` : `<span class="av" style="display:grid;place-items:center;color:var(--muted)">${icon('users', 18)}</span>`;
@@ -1416,8 +1416,14 @@ function showBackupCodes(codes, after) {
   m.querySelector('#bco').onclick = () => { m.remove(); toast('2-step login is on'); after && after(); };
 }
 async function securityView() {
-  const [d, me] = await Promise.all([api('GET', '/security'), api('GET', '/me')]);
+  const [d, me, tc] = await Promise.all([api('GET', '/security'), api('GET', '/me'), can('test_otp') ? api('GET', '/test-otp') : null]);
   ME = me;
+  const otpCard = tc ? `<section class="card" style="${tc.on ? 'border-color:var(--bad)' : ''}"><div class="row"><div><h2>Testing: show login codes</h2><span class="sub">While testing there is no real SMS yet. When this is on, every login code (student, new number, parent) is shown here for 5 minutes, so you don't need the server logs. <b>Turn it off before launch</b> — while it is on, anyone with your login can log in as any student.</span></div>
+      <label class="chk"><input type="checkbox" id="totp" ${tc.on ? 'checked' : ''}> Show login codes</label></div>
+      ${tc.on ? `<span class="muted" style="font-size:12px">On since ${when(tc.since)}${tc.by ? ' · by ' + esc(tc.by) : ''}</span>
+        <div class="row" style="justify-content:flex-start"><button type="button" class="btn ghost" id="totpr">Refresh</button></div>
+        ${tc.codes.length ? `<div class="scroll"><table><thead><tr><th>CODE</th><th>NUMBER</th><th>FOR</th><th>APP</th><th>SENT</th><th>WORKS FOR</th></tr></thead><tbody>${tc.codes.map((x) => `<tr><td><b style="font:700 18px/1.2 ui-monospace,monospace;letter-spacing:2px">${esc(x.code)}</b></td><td>${esc(x.phone)}</td><td>${esc(x.kind)}</td><td>${esc(x.teacher_id)}</td><td>${when(x.at)}</td><td>${Math.max(0, Math.ceil(x.expires_in / 60))} min</td></tr>`).join('')}</tbody></table></div>`
+          : '<span class="muted">No code in the last 5 minutes. Ask for an OTP in the app, then press Refresh.</span>'}` : ''}</section>` : '';
   const r = d.recent;
   const sessRow = (x, mine) => `<tr><td>${mine ? '' : `<b>${esc(x.name || x.email)}</b><div class="muted" style="font-size:12px">${esc(x.email)}</div>`}${esc(device(x.ua))}${x.this ? ' <span class="pill" style="color:var(--ok)">this device</span>' : ''}</td>
     <td>${esc(x.ip || '—')}</td><td>${when(x.created)}</td><td>${when(x.last_seen)}</td>
@@ -1427,6 +1433,7 @@ async function securityView() {
     <td class="muted" style="font-size:12px">${esc(b.by_who || '')} · ${when(b.at)}</td><td>${b.until ? when(b.until) : 'Until removed'}</td>
     <td style="text-align:right">${d.can_edit ? `<button type="button" class="btn ghost" data-unblock="${b.id}">Unblock</button>` : ''}</td></tr>`).join('');
   return shell('Security', `<div class="row"><div><h1>Security</h1><span class="sub">Logins, logged-in devices, blocked numbers and IP addresses, and attacks in the last 24 hours.</span></div></div>
+    ${otpCard}
     <section class="card"><div class="row"><div><h2>Your 2-step login</h2><span class="sub">After the password, a 6-digit code from an app on your phone. A stolen password alone is then not enough.</span></div>
       ${me.two_step ? '<span class="pill" style="color:var(--ok)">On</span>' : '<span class="pill" style="color:var(--bad)">Off</span>'}</div>
       ${me.two_step ? `<span class="muted">Backup codes left: <b>${me.backup_left}</b>${me.backup_left < 3 ? ' — make new ones' : ''}</span>
@@ -1457,6 +1464,11 @@ async function securityView() {
 function bindSecurity() {
   const again = async () => { $('#app').innerHTML = await securityView(); bindSecurity(); };
   if ($('#tson')) $('#tson').onclick = () => setupTwoStep(again);
+  if ($('#totpr')) $('#totpr').onclick = again;
+  if ($('#totp')) $('#totp').onchange = async (e) => {
+    const on = e.target.checked;
+    if (!(await ask({ title: on ? 'Show login codes here?' : 'Stop showing login codes?', text: on ? 'Only for testing. Every OTP sent is shown on this page for 5 minutes. Turn it off before launch.' : 'Saved codes are deleted at once. OTPs are then only in the server logs (or by SMS once a provider is set up).', ok: on ? 'Show codes' : 'Turn off', danger: on }))) { e.target.checked = !on; return; }
+    try { await api('PUT', '/test-otp', { on }); toast(on ? 'Login codes are shown here' : 'Turned off, codes deleted'); } catch (err) { toast(err.message); } again(); };
   if ($('#tsoff')) $('#tsoff').onclick = async () => {
     const m = await dialog('Turn off 2-step login', '<p>Your account is then protected by the password alone.</p><label class="f">Your password<input type="password" id="tsp" required autocomplete="current-password"></label>', 'Turn off');
     if (!m) return; try { await api('POST', '/2step/off', { password: m.querySelector('#tsp').value }); toast('2-step login is off'); again(); } catch (e) { toast(e.message); } };

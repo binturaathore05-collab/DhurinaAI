@@ -13,6 +13,7 @@ Read `CLAUDE.md` first (owner's permanent rules), then this file.
 ## Next work, in this order (unless the owner says otherwise)
 1. Fix whatever the owner finds in testing (screenshots) — always first.
 2. "Launch ready?" page in admin: the 12 conditions of §24 of the safety brief checked automatically (green / red).
+   Also check that "Show login codes" (testing helper) is off.
 3. Rooted-phone warning in the app (S3 leftover). Play Integrity and certificate pinning wait for the Play Store
    app and Cloudflare.
 4. Only when the owner says the app is ready: one break-it review (numbered problems only, no fixes, then wait)
@@ -30,7 +31,8 @@ Read `CLAUDE.md` first (owner's permanent rules), then this file.
 - Parent dashboard: https://liveteach-demo.onrender.com/parent
 - APK: GitHub Actions → `android.yml` → newest successful run on `main` → artifact `liveteach-demo-apk`
   (ignore `crash-symbols-demo`).
-- OTP codes while testing: Render logs, line "[SMS to …]".
+- OTP codes while testing: Admin → Security → turn on "Show login codes" (Super Admin; switches off on every free-server
+  restart), or Render logs, line "[SMS to …]".
 - Safety brief deliverables (§23) doc: https://claude.ai/artifact/79RmE9SYqteenZGw1qtADH
 
 ## Owner decisions to remember (details in `docs/decisions.md`)
@@ -43,5 +45,5 @@ Render Starter + 5–10 GB disk, region Singapore; Standard (2 GB) if PDF notes 
 ## Owner's launch to-dos (not code)
 Paid server with a disk · run the safety lab with the real AI (admin → Safety tests) and add the AI key to GitHub ·
 SMS provider with DLT · SMTP · Razorpay live keys · Play Store account · lawyer's DPDP review + privacy/terms links ·
-Cloudflare + penetration test · turn on "2-step required" (admin → Security) · new OpenAI key (old one was seen in a
+Cloudflare + penetration test · turn on "2-step required" and turn OFF "Show login codes" (admin → Security) · new OpenAI key (old one was seen in a
 screenshot).

@@ -255,3 +255,10 @@ Render, DigitalOcean (Bangalore) and AWS Lightsail (Mumbai); owner chose **Rende
 auto-deploy from GitHub). Launch plan: Render Starter + 5–10 GB disk, region Singapore; move up to Standard (2 GB)
 if PDF notes need more memory. DigitalOcean Bangalore 2 GB stays the fallback if cost or speed in India becomes a
 problem. Cloudflare goes **in front of** Render for protection, not as the server.
+
+## Testing: show login codes on the admin page (owner, 29 Nov 2026)
+There is no real SMS yet, so testers had to find OTPs in the Render logs. Now Admin → Security → "Show login codes"
+(Super Admin only, off by default) shows every OTP sent (student login, new number, parent consent, parent dashboard)
+for 5 minutes, the time a code works. Turning it off deletes every kept code; while it is on, a red warning is on every
+admin page. **Must be off before launch** (with it on, anyone with the Super Admin login can log in as any student); the
+"Launch ready?" page will check it. On the free Render server it switches off by itself on every restart (database wiped).

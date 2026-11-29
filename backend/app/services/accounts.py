@@ -40,6 +40,7 @@ class OtpService:
     db: Database
     secret: str
     sms_sender: "callable"  # (phone, message) -> None
+    on_code: "callable | None" = None   # (teacher_id, phone, code, template) -> None; testing helper (test_otp)
 
     def send(self, teacher_id: str, teacher_name: str, phone: str, template: str = "otp_sms") -> None:
         phone = normalize_phone(phone)
@@ -50,6 +51,11 @@ class OtpService:
             "INSERT INTO otp_codes (teacher_id, phone, code_hash, expires_at) VALUES (?, ?, ?, ?)",
             (teacher_id, phone, _hash_code(phone, code, self.secret), time.time() + OTP_TTL_SECONDS))
         self.sms_sender(phone, t(template, "en", code=code, teacher=teacher_name))
+        if self.on_code:
+            try:
+                self.on_code(teacher_id, phone, code, template)
+            except Exception:   # a testing helper must never stop a real login
+                pass
 
     def verify(self, teacher_id: str, phone: str, code: str) -> str:
         """Check the code; return the normalized phone, or raise AuthError."""
