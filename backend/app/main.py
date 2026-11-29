@@ -12,7 +12,7 @@ import time
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .config import settings
 from .db import Database
@@ -39,6 +39,7 @@ from .services import photo as photo_mod
 from .services import security
 from .services import institute_status
 from .services import parents
+from .services import test_otp
 from .services import resume
 from .services import age_policy, content_filters, parent_notify
 from . import i18n
@@ -70,7 +71,8 @@ if _provider == "rules":
     print("[safety] WARNING: safety model is OFF (rules only). Set LLM_API_KEY or MODERATION_PROVIDER before launch.")
 elif os.environ.get("SAFETY_LAB_AUTORUN", "1") == "1":
     safety_lab.start_background(settings, db, "startup")   # A8: new model / instructions on the server → test them
-otp = accounts.OtpService(db, settings.jwt_secret, sms_console)
+otp = accounts.OtpService(db, settings.jwt_secret, sms_console,
+                          on_code=lambda tid, ph, code, tpl: test_otp.record(db, tid, ph, code, tpl))
 faculty_mod.ensure_all(db)   # multi-teacher migration: every existing app gets its one teacher as faculty
 parent_notify.sender["sms"] = sms_console   # B9: parent SMS goes through the same SMS service as login codes
 i18n.overrides["get"] = lambda: admin.get_settings(db).get("messages")   # B9: messages changed by the admin
@@ -1279,7 +1281,8 @@ def admin_me(user=Depends(require_admin)):
     return {"email": user["email"], "name": user["name"], "role": user["role"], "role_label": roles.label(user["role"]),
             "caps": roles.caps(user["role"]), "must_change": bool(user["must_change"]), "recent_logins": logins,
             "two_step": bool(user["totp_on"]), "backup_left": security.backup_left(user),
-            "require_2step": required, "needs_2step": required and not user["totp_on"]}
+            "require_2step": required, "needs_2step": required and not user["totp_on"],
+            "test_otp_on": test_otp.is_on(db)}
 
 
 # ---------- S3: 2-step login, sessions, block list ----------
@@ -1366,6 +1369,22 @@ def security_require(body: RequireTwoStep, user=Depends(need("team"))):
         raise HTTPException(400, "Turn on your own 2-step login first")
     security.set_require_2step(db, body.on)
     return {"require_2step": body.on}
+
+
+class TestOtpSwitch(BaseModel):
+    on: bool = Field(strict=True)
+
+
+@app.get("/admin/api/test-otp")
+def test_otp_page(user=Depends(need("test_otp"))):
+    """Testing helper: login codes sent in the last 5 minutes (only while the switch is on)."""
+    return {**test_otp.status(db), "codes": test_otp.recent(db)}
+
+
+@app.put("/admin/api/test-otp")
+def test_otp_switch(body: TestOtpSwitch, user=Depends(need("test_otp"))):
+    test_otp.set_on(db, body.on, user["email"])
+    return {**test_otp.status(db), "codes": test_otp.recent(db)}
 
 
 @app.post("/admin/api/sessions/end-others")
