@@ -262,3 +262,8 @@ There is no real SMS yet, so testers had to find OTPs in the Render logs. Now Ad
 for 5 minutes, the time a code works. Turning it off deletes every kept code; while it is on, a red warning is on every
 admin page. **Must be off before launch** (with it on, anyone with the Super Admin login can log in as any student); the
 "Launch ready?" page will check it. On the free Render server it switches off by itself on every restart (database wiped).
+
+## Test APK works after every server restart (Claude, 29 Nov 2026 — owner can change)
+The test APK built from `main` calls itself teacher "demo", but the free server only re-created "subhash" after each
+restart, so the app got "Unknown teacher app" and no OTP was sent. `seed.py` now also creates "demo" (same Subhash Sir
+details, plans and sample chapter). Server-side fix, so no new APK is needed.
