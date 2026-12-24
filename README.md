@@ -4,13 +4,15 @@ AI personal-tutor app by Dhurina Ventures Pvt. Ltd. Each teacher gets a white-la
 learn with the teacher's AI avatar: ask by voice, text or photo; get answers grounded in the teacher's
 own notes; save explanations as PDF notes; subscribe via Razorpay.
 
-## Planned structure
+## Structure
 
 | Folder | What |
 |---|---|
 | `app/` | Flutter student app (white-label per teacher) |
 | `backend/` | Python FastAPI server: auth (OTP), AI/RAG, notes PDF, subscriptions, Razorpay webhooks |
-| `dashboard/` | Teacher web panel: upload notes, review AI answers, see subscribers |
+| `backend/app/static/` | Web panels served by the backend: admin (`/admin`), institute (`/teacher-panel`), parent (`/parent`) |
+| `design/` | Approved student-app screens |
+| `tools/demo/` | Clickable demos of the panels |
 | `docs/` | Design and specifications |
 
 ## Phase 1 (MVP)

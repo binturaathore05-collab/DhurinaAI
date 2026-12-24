@@ -5,8 +5,7 @@
 - The owner is not a programmer: plain words, no code in replies unless asked. Exception: the actual test run
   output (rule 4 below) is always shown.
 - Explain WHY each important decision was made, in simple words, so the owner learns.
-- If you are unsure about something, ask the owner. Don't guess. (Owner rule, 18 Nov 2026 — replaces the older
-  "decide sensibly unless a wrong guess is costly".)
+- If you are unsure about something, ask the owner. Don't guess.
 
 ## Owner's permanent rules for every feature (18 Nov 2026)
 
@@ -55,8 +54,7 @@ the app.
 - Run it and report: response times, error rate, what broke first, and the estimated AI API cost per 1,000 users.
 
 ### 7. Always
-- Explain WHY you made each important decision, in simple words.
-- If you are unsure about something, ask. Don't guess.
+- Explain your important decisions and ask when unsure (see "Talking with the owner").
 
 ### How these rules work in this repo
 - Backend tests: `cd backend && python -m pytest -q` (install `requirements.txt` + `httpx` first if needed). For
@@ -74,13 +72,12 @@ the app.
   each chat).
 - Product rules and past decisions: `docs/decisions.md` (the "Rules for everything we build" at the top always apply:
   simple first · security tight · low AI cost without losing features · everything can be done on the call).
-- Safety work and its order: `docs/safety-gap-analysis.md` (Phase A order: A1 → A6 → A3 → A2 → A4 → A5 → A7 → A8,
-  then Phase B). Security plan: S3 in `docs/safety-requirements.md`.
-- Read only the files the task needs, and only the parts you need.
+- Safety background: `docs/safety-gap-analysis.md` (Phases A and B are built). Security plan: S3 in
+  `docs/safety-requirements.md`.
 
 ## Doing the work
-- Flutter can't be built here; the app is checked by GitHub Actions. To check a branch, dispatch
-  `android.yml` on it (`gh api -X POST repos/<owner>/<repo>/actions/workflows/android.yml/dispatches -f ref=<branch>`).
+- To check the app on a branch, dispatch `android.yml` on it
+  (`gh api -X POST repos/<owner>/<repo>/actions/workflows/android.yml/dispatches -f ref=<branch>`).
 - Server-side text and settings over app changes where possible (app updates need a Play Store upload per teacher).
 - Every new feature must also work by saying it to Sir on the call (same phrase lists in backend and app).
 

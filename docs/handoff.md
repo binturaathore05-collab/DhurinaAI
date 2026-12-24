@@ -1,14 +1,15 @@
-# LiveTeach (Dhurina) — handoff for a new chat (updated 20 Nov 2026)
+# LiveTeach (Dhurina) — handoff for a new chat (updated 24 Dec 2026)
 
 Read `CLAUDE.md` first (owner's permanent rules), then this file.
 
 ## State
-- Everything up to PR #46 (resume the class where the student left it) is merged to `main`. No PR is open.
+- Everything up to PR #50 (seed the 'demo' app for the test APK) is merged to `main`.
 - Built: multi-teacher (Steps 1–3, institute panel with its own login) · audio mode · photo questions + one-time
   "I'm your AI teacher" line · safety Phase A/B · security S3 first part (admin 2-step login, sessions, block list,
   logout everywhere, headers, IP ceiling, obfuscated APK, pip-audit) · pause/block an institute · parent dashboard
-  (`/parent`) · profile screen · free plan for testers · test icon · resume the class (#46).
-- Tests: 293 backend + 16 app tests pass.
+  (`/parent`) · profile screen · free plan for testers · test icon · resume the class (#46) · show login codes for
+  testers (#49) · 'demo' app seeded on every start (#50).
+- Tests: 317 backend tests pass on `main` (29 Nov run); app tests run in `android.yml`.
 
 ## Next work, in this order (unless the owner says otherwise)
 1. Fix whatever the owner finds in testing (screenshots) — always first.
@@ -18,6 +19,12 @@ Read `CLAUDE.md` first (owner's permanent rules), then this file.
    app and Cloudflare.
 4. Only when the owner says the app is ready: one break-it review (numbered problems only, no fixes, then wait)
    and load tests on a local copy with the fake AI (CLAUDE.md rules 5 and 6).
+
+## Known issues (24 Dec 2026)
+- AI model: OpenAI shuts down gpt-4o-mini (the demo server's `LLM_MODEL`) on 14 Jan 2027. The model is a Render
+  setting, not code; test the replacement (photos, JSON answers, cost) before switching.
+- Pay Now: `/pay/checkout` returns a server error when Razorpay can't be reached or has no keys (demo plans are ₹0
+  and the demo server has no keys).
 
 ## Open question with the owner (20 Nov 2026)
 - Render auto-deploy: the setting is "On Commit" but every deploy shows "Manual", so Render likely doesn't get
