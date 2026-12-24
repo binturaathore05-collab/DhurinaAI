@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import json
 import time
+import urllib.error
 import urllib.request
 
 from ..db import Database
@@ -33,6 +34,15 @@ def build_order_payload(amount_paise: int, receipt: str, linked_account: str, pe
             "on_hold": 0,
         }]
     return payload
+
+
+class PaymentUnavailable(Exception):
+    """Pay Now can't start right now; the message is shown to the student as it is."""
+
+
+NOT_SET_UP = "Payments are not set up for this app yet. Please contact your teacher."
+NO_PRICE = "This plan has no price yet. Please contact your teacher."
+TRY_AGAIN = "We couldn't reach the payment service. Please try again in a few minutes."
 
 
 def create_razorpay_order(key_id: str, key_secret: str, payload: dict) -> dict:
@@ -84,7 +94,16 @@ def start_checkout(db: Database, student_id: int, plan_id: str, settings, order_
                                   {"student_id": str(student_id), "plan_id": plan_id,
                                    "split": f"teacher {pay['teacher_percent']:g}% / platform {pay['platform_percent']:g}%"})
     key_id = pay["key_id"]
-    order = order_creator(key_id, pay["key_secret"], payload)
+    if not key_id or not pay["key_secret"]:
+        raise PaymentUnavailable(NOT_SET_UP)
+    if (plan["amount_paise"] or 0) <= 0:   # Razorpay takes ₹1 at least
+        raise PaymentUnavailable(NO_PRICE)
+    try:
+        order = order_creator(key_id, pay["key_secret"], payload)
+    except (urllib.error.URLError, OSError, ValueError) as exc:   # network down, timeout, refused keys (HTTPError)
+        raise PaymentUnavailable(TRY_AGAIN) from exc
+    if not isinstance(order, dict) or not order.get("id"):
+        raise PaymentUnavailable(TRY_AGAIN)
     db.execute("INSERT INTO payments (student_id, plan_id, razorpay_order_id, amount_paise, platform_percent) "
                "VALUES (?, ?, ?, ?, ?)", (student_id, plan_id, order["id"], plan["amount_paise"], pay["platform_percent"]))
     # Everything the app needs to open Razorpay Checkout

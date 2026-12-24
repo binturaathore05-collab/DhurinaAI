@@ -1031,6 +1031,8 @@ def checkout(body: Checkout, student=Depends(current_student)):
         return payments.start_checkout(db, student["id"], body.plan_id, _pay_settings())
     except KeyError:
         raise HTTPException(404, "Plan not found")
+    except payments.PaymentUnavailable as exc:   # no keys, no price, or Razorpay down: a clear message, not a crash
+        raise HTTPException(503, str(exc))
 
 
 @app.post("/pay/confirm")
