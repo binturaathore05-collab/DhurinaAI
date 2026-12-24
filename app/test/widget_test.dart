@@ -126,6 +126,9 @@ void main() {
     expect(isSaveCommand('Sir, save this'), true);
     expect(isSaveCommand('सर मुझे इसके नोट्स प्रोवाइड कर दो'), true);
     expect(isSaveCommand('Sir notes de do'), true);
+    expect(isSaveCommand('Sir isko save kar do'), true);   // Roman Hinglish, found in the 12 Dec test
+    expect(isSaveCommand('save kardo'), true);
+    expect(isSaveCommand('paani kaise save kare'), false);
     expect(testModeIn('Sir MCQ test lo'), 'mcq');
     expect(testModeIn('सर मौखिक टेस्ट लो'), 'oral');
     expect(testModeIn('Sir test lo'), isNull);

@@ -21,7 +21,7 @@ import 'test_screen.dart';
 const _savePhrases = [
   'save this', 'save notes', 'save as notes', 'save it', 'save the notes', 'make notes', 'give me notes',
   'notes provide', 'provide notes', 'notes de do', 'notes dedo', 'notes do', 'notes bana do', 'notes bhej do',
-  'notes chahiye', 'notes save', 'notes kar do',
+  'notes chahiye', 'notes save', 'notes kar do', 'save kar do', 'save kardo', 'save karo', 'save kar lo',
   'सेव कर', 'सेव करो', 'सेव कर दो', 'नोट्स सेव', 'नोट सेव', 'सहेज', 'नोट्स दे दो', 'नोट्स दो', 'नोट्स बना दो',
   'नोट्स भेज दो', 'नोट्स चाहिए', 'नोट्स प्रोवाइड', 'नोट्स प्रोवाइड कर दो',
   'ਸੇਵ ਕਰ', 'ਨੋਟਸ ਸੇਵ', 'ਨੋਟਸ ਦੇ ਦਿਓ', 'ਨੋਟਸ ਬਣਾ ਦਿਓ', 'ਨੋਟਸ ਚਾਹੀਦੇ',
