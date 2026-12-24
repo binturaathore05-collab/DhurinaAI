@@ -5,8 +5,7 @@
 - The owner is not a programmer: plain words, no code in replies unless asked. Exception: the actual test run
   output (rule 4 below) is always shown.
 - Explain WHY each important decision was made, in simple words, so the owner learns.
-- If you are unsure about something, ask the owner. Don't guess. (Owner rule, 18 Nov 2026 — replaces the older
-  "decide sensibly unless a wrong guess is costly".)
+- If you are unsure about something, ask the owner. Don't guess.
 
 ## Owner's permanent rules for every feature (18 Nov 2026)
 
@@ -55,14 +54,14 @@ the app.
 - Run it and report: response times, error rate, what broke first, and the estimated AI API cost per 1,000 users.
 
 ### 7. Always
-- Explain WHY you made each important decision, in simple words.
-- If you are unsure about something, ask. Don't guess.
+- Explain your important decisions and ask when unsure (see "Talking with the owner").
 
 ### How these rules work in this repo
 - Backend tests: `cd backend && python -m pytest -q` (install `requirements.txt` + `httpx` first if needed). For
   rule 1, run the new test file alone first and show its failures, then the whole suite after the code.
-- App (Flutter) tests can't run here: they run on GitHub Actions (`android.yml` runs analyze + `flutter test`).
-  For rule 1 on app code, push the tests first, dispatch the workflow, show the failing run, then push the code.
+- App (Flutter) tests: `cd app && flutter test` where Flutter is installed. Where it isn't (cloud sessions), they run
+  on GitHub Actions (`android.yml` runs analyze + `flutter test`): for rule 1, push the tests first, dispatch the
+  workflow, show the failing run, then push the code.
 - Integration tests use FastAPI's TestClient with the fake AI (`FakeLLM`); AI failures, database errors and
   expired sessions are simulated there, so no real AI money is spent.
 - Load tests run against a local copy of the server with the fake AI. Never against the live Render server or the
@@ -74,17 +73,23 @@ the app.
   each chat).
 - Product rules and past decisions: `docs/decisions.md` (the "Rules for everything we build" at the top always apply:
   simple first · security tight · low AI cost without losing features · everything can be done on the call).
-- Safety work and its order: `docs/safety-gap-analysis.md` (Phase A order: A1 → A6 → A3 → A2 → A4 → A5 → A7 → A8,
-  then Phase B). Security plan: S3 in `docs/safety-requirements.md`.
-- Read only the files the task needs, and only the parts you need.
+- Safety background: `docs/safety-gap-analysis.md` (Phases A and B are built). Security plan: S3 in
+  `docs/safety-requirements.md`.
 
 ## Doing the work
-- Flutter can't be built here; the app is checked by GitHub Actions. To check a branch, dispatch
-  `android.yml` on it (`gh api -X POST repos/<owner>/<repo>/actions/workflows/android.yml/dispatches -f ref=<branch>`).
+- To check the app on a branch, dispatch `android.yml` on it
+  (`gh api -X POST repos/<owner>/<repo>/actions/workflows/android.yml/dispatches -f ref=<branch>`).
 - Server-side text and settings over app changes where possible (app updates need a Play Store upload per teacher).
-- Every new feature must also work by saying it to Sir on the call (same phrase lists in backend and app).
+- Every new feature must also work by saying it to Sir on the call (same phrase lists in backend and app). Each
+  phrase list needs Roman Hinglish as well as Devanagari forms (students type "save kar do", not only "सेव कर दो").
+- Run the server locally: `cd backend && python seed.py && uvicorn app.main:app --port 8000`. With no
+  `LLM_API_KEY` it uses the fake AI (every answer is "Demo answer"). OTP codes are printed in the server log as
+  `[SMS to …]` (set `PYTHONUNBUFFERED=1` so they show at once). Student API calls need the header
+  `X-Teacher-Id: demo` (or `subhash`). PDF notes need `playwright install chromium`.
+- The AI model is not in the code: it is the `LLM_MODEL` setting on Render (and the GitHub variable for the safety
+  lab). Changing the model means changing that setting, after testing photos, JSON answers and cost.
 
 ## Finishing
 - When tests pass (and the output was shown): commit, push a branch and open a PR yourself (standing permission
-  from the owner) — use the REST API (`gh api repos/.../pulls`), GraphQL is blocked. Never push to `main` directly.
+  from the owner). In cloud sessions use the REST API (`gh api repos/.../pulls`): GraphQL and `gh pr` are blocked there. Never push to `main` directly.
 - Record new owner decisions in `docs/decisions.md` (one short section, dated).

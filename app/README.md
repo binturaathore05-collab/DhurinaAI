@@ -8,7 +8,7 @@ Edit `assets/teacher/teacher.json` (teacher id, app name, teacher name, subject,
 `assets/teacher/avatar.jpg`. No code changes.
 
 ## Get the APK
-Every push to `main` builds it on GitHub: **Actions → Build Android APK → latest run → Artifacts → liveteach-apk**.
+Every push to `main` that changes `app/` builds it on GitHub: **Actions → Build Android APK → latest run → Artifacts → liveteach-demo-apk**.
 Without a backend URL the app runs in **demo mode** (offline sample answers, any OTP works).
 To connect a server: Actions → Build Android APK → Run workflow → enter the backend URL
 (or set the repository variable `API_BASE_URL`).
