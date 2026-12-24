@@ -59,8 +59,9 @@ the app.
 ### How these rules work in this repo
 - Backend tests: `cd backend && python -m pytest -q` (install `requirements.txt` + `httpx` first if needed). For
   rule 1, run the new test file alone first and show its failures, then the whole suite after the code.
-- App (Flutter) tests can't run here: they run on GitHub Actions (`android.yml` runs analyze + `flutter test`).
-  For rule 1 on app code, push the tests first, dispatch the workflow, show the failing run, then push the code.
+- App (Flutter) tests: `cd app && flutter test` where Flutter is installed. Where it isn't (cloud sessions), they run
+  on GitHub Actions (`android.yml` runs analyze + `flutter test`): for rule 1, push the tests first, dispatch the
+  workflow, show the failing run, then push the code.
 - Integration tests use FastAPI's TestClient with the fake AI (`FakeLLM`); AI failures, database errors and
   expired sessions are simulated there, so no real AI money is spent.
 - Load tests run against a local copy of the server with the fake AI. Never against the live Render server or the
@@ -79,9 +80,16 @@ the app.
 - To check the app on a branch, dispatch `android.yml` on it
   (`gh api -X POST repos/<owner>/<repo>/actions/workflows/android.yml/dispatches -f ref=<branch>`).
 - Server-side text and settings over app changes where possible (app updates need a Play Store upload per teacher).
-- Every new feature must also work by saying it to Sir on the call (same phrase lists in backend and app).
+- Every new feature must also work by saying it to Sir on the call (same phrase lists in backend and app). Each
+  phrase list needs Roman Hinglish as well as Devanagari forms (students type "save kar do", not only "सेव कर दो").
+- Run the server locally: `cd backend && python seed.py && uvicorn app.main:app --port 8000`. With no
+  `LLM_API_KEY` it uses the fake AI (every answer is "Demo answer"). OTP codes are printed in the server log as
+  `[SMS to …]` (set `PYTHONUNBUFFERED=1` so they show at once). Student API calls need the header
+  `X-Teacher-Id: demo` (or `subhash`). PDF notes need `playwright install chromium`.
+- The AI model is not in the code: it is the `LLM_MODEL` setting on Render (and the GitHub variable for the safety
+  lab). Changing the model means changing that setting, after testing photos, JSON answers and cost.
 
 ## Finishing
 - When tests pass (and the output was shown): commit, push a branch and open a PR yourself (standing permission
-  from the owner) — use the REST API (`gh api repos/.../pulls`), GraphQL is blocked. Never push to `main` directly.
+  from the owner). In cloud sessions use the REST API (`gh api repos/.../pulls`): GraphQL and `gh pr` are blocked there. Never push to `main` directly.
 - Record new owner decisions in `docs/decisions.md` (one short section, dated).

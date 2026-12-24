@@ -24,7 +24,11 @@ Read `CLAUDE.md` first (owner's permanent rules), then this file.
 - AI model: OpenAI shuts down gpt-4o-mini (the demo server's `LLM_MODEL`) on 14 Jan 2027. The model is a Render
   setting, not code; test the replacement (photos, JSON answers, cost) before switching.
 - Pay Now: `/pay/checkout` returns a server error when Razorpay can't be reached or has no keys (demo plans are ₹0
-  and the demo server has no keys).
+  and the demo server has no keys). Owner will fix this.
+- Notes by voice: Roman "save kar do" / "save karo" is not in `SAVE_PHRASES` (only Devanagari), so it goes to the AI.
+- Empty or very long questions (8,000 letters) go to the AI and count as a question; there is no length check.
+- Owner to decide: one serious question suspends a student for 24 hours, and while suspended a self-harm message
+  gets the suspension text, not the helpline (the suspension check runs before the safety check).
 
 ## Open question with the owner (20 Nov 2026)
 - Render auto-deploy: the setting is "On Commit" but every deploy shows "Manual", so Render likely doesn't get
